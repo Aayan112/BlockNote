@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocknote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{--bg:#E8EBFF;--sf:#fff;--ink:#000;--y:#FFD84D;--p:#FF7AB6;--b:#6C8CFF;--g:#5EE6A8;--on:#000;--r:4px;--sh:4px 4px 0 var(--ink)}
+[data-theme=dark]{--bg:#14141F;--sf:#22222F;--ink:#F4F4F8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Space Grotesk",system-ui,sans-serif}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}h1,h2{line-height:1.1;letter-spacing:-.02em}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border:3px solid var(--ink);border-radius:var(--r);background:var(--y);color:var(--on);font-weight:700;cursor:pointer;box-shadow:var(--sh);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn.pink{background:var(--p)}.btn.ghost{background:var(--sf);color:var(--ink)}
+.btn.sm{min-height:40px;padding:0 12px;box-shadow:3px 3px 0 var(--ink)}
+.btn:disabled{opacity:.6;cursor:wait}
+.in{width:100%;min-height:44px;padding:8px 12px;border:3px solid var(--ink);border-radius:var(--r);background:var(--sf)}
+textarea.in{resize:vertical}
+label{display:grid;gap:6px;font-weight:700}
+.msg{font-weight:700}
+.msg:not(:empty){padding:8px 12px;border:3px solid var(--ink);background:var(--p);color:#000;border-radius:var(--r)}
+.msg.ok:not(:empty){background:var(--g)}
+.link{background:none;border:0;text-decoration:underline;font-weight:700;cursor:pointer;min-height:44px;justify-self:start;padding:0}
+/* auth */
+#auth{min-height:100dvh;display:grid;place-items:center;padding:20px}
+.auth-card{width:min(440px,100%);background:var(--sf);border:3px solid var(--ink);border-radius:var(--r);box-shadow:8px 8px 0 var(--ink);padding:24px;display:grid;gap:16px}
+.logo{display:inline-block;justify-self:start;padding:2px 12px;background:var(--y);color:var(--on);border:3px solid var(--ink);box-shadow:var(--sh);transform:rotate(-2deg);font-size:2rem;font-weight:700}
+.tabs{display:grid;grid-template-columns:1fr 1fr}
+.tabs button{min-height:44px;border:3px solid var(--ink);background:var(--sf);font-weight:700;cursor:pointer}
+.tabs button+button{border-left:0}
+.tabs button[aria-selected=true]{background:var(--b);color:#000}
+.pw{display:flex}.pw .in{border-right:0;border-radius:var(--r) 0 0 var(--r)}
+.pw button{min-width:74px;border:3px solid var(--ink);background:var(--g);color:#000;font-weight:700;cursor:pointer;border-radius:0 var(--r) var(--r) 0}
+form{display:grid;gap:14px}
+/* app */
+header{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;background:var(--sf);border-bottom:3px solid var(--ink)}
+header .logo{font-size:1.4rem;box-shadow:3px 3px 0 var(--ink)}
+.search{flex:1 1 100%;order:3}
+@media(min-width:700px){.search{flex:1 1 auto;order:0;max-width:420px;margin-left:auto}}
+.hbtns{display:flex;gap:10px;margin-left:auto}
+@media(min-width:700px){.hbtns{margin-left:0}}
+.layout{display:grid;gap:16px;padding:16px;max-width:1100px;margin:0 auto}
+@media(min-width:800px){.layout{grid-template-columns:250px 1fr;align-items:start}.side{position:sticky;top:96px}.cats{flex-direction:column;overflow:visible}}
+.side-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700;font-size:1.2rem}
+.cats{display:flex;gap:10px;overflow-x:auto;padding:2px 6px 8px 2px}
+.cat{flex:none;display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;padding:0 12px;border:3px solid var(--ink);background:var(--sf);border-radius:var(--r);font-weight:700;cursor:pointer;text-align:left}
+.cat.on{background:var(--y);color:#000;box-shadow:var(--sh)}
+.cat .n{border:2px solid currentColor;padding:0 8px;border-radius:99px;font-size:.85rem}
+.mhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.mhead h2{flex:1 1 200px;font-size:clamp(1.6rem,5vw,2.4rem);overflow-wrap:anywhere}
+.mact{display:flex;flex-wrap:wrap;gap:10px}
+.list{display:grid;gap:14px;padding-right:4px}
+.card{position:relative;background:var(--sf);border:3px solid var(--ink);border-radius:var(--r);box-shadow:var(--sh)}
+.card:has(.menu:not([hidden])){z-index:5}
+.top{display:flex;align-items:stretch}
+.ttl{flex:1;min-width:0;display:flex;gap:10px;align-items:center;min-height:54px;padding:6px 12px;background:none;border:0;text-align:left;font-weight:700;cursor:pointer}
+.ttl .t{overflow-wrap:anywhere}
+.chev{flex:none;width:28px;height:28px;display:grid;place-items:center;border:3px solid var(--ink);background:var(--c,var(--y));color:#000;font-size:.8rem;transition:transform .25s}
+.ttl[aria-expanded=true] .chev{transform:rotate(90deg)}
+.tag{margin-left:auto;flex:none;font-size:.8rem;border:2px solid var(--ink);padding:0 8px;background:var(--c,var(--y));color:#000}
+.dots{width:52px;border:0;border-left:3px solid var(--ink);background:none;font-size:1.5rem;font-weight:700;cursor:pointer}
+.menu{position:absolute;right:8px;top:56px;z-index:6;min-width:170px;display:grid;background:var(--sf);border:3px solid var(--ink);box-shadow:var(--sh)}
+.menu button{min-height:44px;padding:0 14px;border:0;background:none;text-align:left;font-weight:700;cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:var(--y);color:#000}
+.menu button+button{border-top:3px solid var(--ink)}
+.collapse{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .25s ease,visibility 0s .25s}
+.collapse.open{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .25s ease,visibility 0s}
+.inner{overflow:hidden;min-height:0}
+.txt{margin:0;padding:14px;border-top:3px solid var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.act{padding:0 14px 14px}
+.empty{display:grid;gap:12px;justify-items:center;text-align:center;padding:32px 16px;border:3px dashed var(--ink);background:var(--sf)}
+.empty p{max-width:36ch}
+.status{font-size:.9rem;font-weight:700}
+dialog{padding:0;width:min(560px,calc(100% - 24px));border:3px solid var(--ink);border-radius:var(--r);background:var(--sf);color:var(--ink);box-shadow:8px 8px 0 var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg-body{padding:20px;display:grid;gap:14px}
+.row{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.2s;background:var(--g);color:#000;border:3px solid var(--ink);box-shadow:var(--sh);padding:10px 16px;font-weight:700;z-index:99;max-width:calc(100% - 24px)}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.err{background:var(--p)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="auth" hidden>
+  <div class="auth-card">
+    <h1 class="logo">Blocknote</h1>
+    <p id="auth-sub">Sign in to open your notes.</p>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-in" aria-selected="true">Sign in</button>
+      <button type="button" role="tab" id="tab-up" aria-selected="false">Sign up</button>
+    </div>
+    <form id="auth-form" novalidate>
+      <label id="email-wrap">Email<input class="in" id="email" type="email" autocomplete="email" inputmode="email"></label>
+      <label id="pw-wrap"><span id="pw-label">Password</span>
+        <div class="pw"><input class="in" id="pw" type="password" autocomplete="current-password"><button type="button" id="pw-toggle" aria-pressed="false" aria-label="Show password">Show</button></div>
+      </label>
+      <p id="auth-msg" class="msg" role="alert"></p>
+      <button class="btn" id="auth-submit">Sign in</button>
+      <button type="button" class="link" id="forgot">Forgot password?</button>
+      <button type="button" class="link" id="back" hidden>Back to sign in</button>
+    </form>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header>
+    <span class="logo">Blocknote</span>
+    <input class="in search" id="q" type="search" placeholder="Search all notes" aria-label="Search all notes">
+    <div class="hbtns">
+      <button class="btn sm ghost" id="theme" type="button" aria-label="Switch theme">Dark</button>
+      <button class="btn sm pink" id="signout" type="button">Sign out</button>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="side" aria-label="Categories">
+      <div class="side-head"><span>Categories</span><button class="btn sm" id="add-cat" type="button">New</button></div>
+      <div id="cats" class="cats"></div>
+    </nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const h = (t, a = {}, ...c) => {
+  const e = document.createElement(t);
+  for (const [k, v] of Object.entries(a)) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+  }
+  c.flat().filter(x => x !== false && x != null).forEach(x => e.append(x.nodeType ? x : document.createTextNode(x)));
+  return e;
+};
+const COLORS = ['var(--y)', 'var(--p)', 'var(--b)', 'var(--g)'];
+
+/* ---------- theme ---------- */
+const root = document.documentElement;
+let saved = null; try { saved = localStorage.getItem('theme'); } catch {}
+const setTheme = t => { root.dataset.theme = t; $('#theme').textContent = t === 'dark' ? 'Light' : 'Dark'; try { localStorage.setItem('theme', t); } catch {} };
+setTheme(saved || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'));
+$('#theme').onclick = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+
+/* ---------- toast & errors ---------- */
+let toastT;
+function toast(msg, kind) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'show' + (kind ? ' ' + kind : '');
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = '', 2800);
+}
+const friendly = e => /fetch|network|load failed/i.test(e?.message || '')
+  ? 'Can’t reach Supabase. Check your connection and try again.' : (e?.message || 'Something went wrong. Try again.');
+const fail = e => toast(friendly(e), 'err');
+
+/* ---------- supabase ---------- */
+const cfg = window.APP_CONFIG || {};
+const configured = window.supabase && cfg.SUPABASE_URL && !cfg.SUPABASE_URL.includes('YOUR_PROJECT') &&
+  cfg.SUPABASE_PUBLISHABLE_KEY && !cfg.SUPABASE_PUBLISHABLE_KEY.startsWith('YOUR_');
+const sb = configured ? supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_PUBLISHABLE_KEY) : null;
+const redirect = location.origin + location.pathname;
+
+let mode = 'in', user = null, recovering = false, init = true;
+let cats = [], notes = [], active = 'all', q = '';
+const open = new Set();
+
+/* ---------- auth UI ---------- */
+const msg = (t, k) => { const m = $('#auth-msg'); m.textContent = t || ''; m.className = 'msg' + (k ? ' ' + k : ''); };
+function setMode(m) {
+  mode = m; msg('');
+  const t = { in: ['Sign in', 'Sign in to open your notes.'], up: ['Create account', 'Create an account to keep notes in the cloud.'],
+    forgot: ['Send reset link', 'Enter your email and we’ll send a reset link.'], reset: ['Save new password', 'Choose a new password for your account.'] }[m];
+  $('#auth-submit').textContent = t[0]; $('#auth-sub').textContent = t[1];
+  $('.tabs').hidden = !(m === 'in' || m === 'up');
+  $('#tab-in').setAttribute('aria-selected', m === 'in'); $('#tab-up').setAttribute('aria-selected', m === 'up');
+  $('#email-wrap').hidden = m === 'reset'; $('#pw-wrap').hidden = m === 'forgot';
+  $('#forgot').hidden = m !== 'in'; $('#back').hidden = !(m === 'forgot');
+  $('#pw-label').textContent = m === 'reset' ? 'New password' : 'Password';
+  $('#pw').autocomplete = m === 'in' ? 'current-password' : 'new-password';
+  $('#pw').value = '';
+}
+$('#tab-in').onclick = () => setMode('in'); $('#tab-up').onclick = () => setMode('up');
+$('#forgot').onclick = () => setMode('forgot'); $('#back').onclick = () => setMode('in');
+$('#pw-toggle').onclick = e => {
+  const show = $('#pw').type === 'password'; $('#pw').type = show ? 'text' : 'password';
+  e.target.textContent = show ? 'Hide' : 'Show'; e.target.setAttribute('aria-pressed', show); e.target.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+};
+const authErr = e => {
+  const m = e?.message || '';
+  if (/invalid login/i.test(m)) return 'Email or password is incorrect.';
+  if (/not confirmed/i.test(m)) return 'Confirm your email first. Check your inbox for the link.';
+  if (/already registered/i.test(m)) return 'An account with this email already exists. Sign in instead.';
+  if (/rate limit|too many/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
+  return friendly(e);
+};
+$('#auth-form').addEventListener('submit', async e => {
+  e.preventDefault(); msg('');
+  if (!sb) return msg('Add your Supabase URL and publishable key to config.js first.');
+  const email = $('#email').value.trim(), pw = $('#pw').value, btn = $('#auth-submit');
+  if (mode !== 'reset' && !/^\S+@\S+\.\S+$/.test(email)) return msg('Enter a valid email address.');
+  if (mode === 'in' && !pw) return msg('Enter your password.');
+  if ((mode === 'up' || mode === 'reset') && pw.length < 8) return msg('Use at least 8 characters for your password.');
+  btn.disabled = true;
+  try {
+    if (mode === 'in') {
+      const { error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error;
+    } else if (mode === 'up') {
+      const { data, error } = await sb.auth.signUp({ email, password: pw, options: { emailRedirectTo: redirect } }); if (error) throw error;
+      if (data.user && data.user.identities && data.user.identities.length === 0) throw new Error('already registered');
+      if (!data.session) { setMode('in'); msg('Account created. Check your inbox to confirm your email, then sign in.', 'ok'); }
+    } else if (mode === 'forgot') {
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redirect }); if (error) throw error;
+      setMode('in'); msg('If that email has an account, a reset link is on its way.', 'ok');
+    } else {
+      const { error } = await sb.auth.updateUser({ password: pw }); if (error) throw error;
+      recovering = false; toast('Password updated');
+      const { data } = await sb.auth.getSession(); if (data.session) { user = data.session.user; showApp(); }
+    }
+  } catch (err) { msg(authErr(err)); }
+  btn.disabled = false;
+});
+$('#signout').onclick = async () => {
+  const { error } = await sb.auth.signOut(); if (error) fail(error);
+};
+
+function showAuth() {
+  user = null; cats = []; notes = []; active = 'all'; q = ''; init = true; open.clear(); $('#q').value = '';
+  $('#dlg').open && $('#dlg').close();
+  $('#app').hidden = true; $('#auth').hidden = false;
+  if (!recovering) setMode('in');
+  if (!sb) msg('Add your Supabase URL and publishable key to config.js, then reload.');
+}
+function showApp() {
+  $('#auth').hidden = true; $('#app').hidden = false;
+  sb.from('profiles').upsert({ id: user.id, email: user.email }).then(() => {});
+  loadAll();
+}
+if (sb) {
+  sb.auth.onAuthStateChange((ev, s) => setTimeout(() => {
+    if (ev === 'PASSWORD_RECOVERY') { recovering = true; $('#app').hidden = true; $('#auth').hidden = false; setMode('reset'); return; }
+    if (s && !recovering) { if (user?.id !== s.user.id) { user = s.user; showApp(); } }
+    else if (!s) showAuth();
+  }, 0));
+} else showAuth();
+
+/* ---------- data ---------- */
+async function loadAll(quiet) {
+  if (!quiet) $('#main').replaceChildren(h('p', { class: 'empty' }, 'Loading your notes…'));
+  try {
+    const [c, n] = await Promise.all([
+      sb.from('categories').select('*').order('created_at'),
+      sb.from('notes').select('*').order('updated_at', { ascending: false })]);
+    if (c.error || n.error) throw c.error || n.error;
+    cats = c.data; notes = n.data;
+    if (init) { init = false; if (cats.length) active = cats[0].id; }
+    if (active !== 'all' && !cats.some(x => x.id === active)) active = 'all';
+    render();
+  } catch (e) {
+    if (quiet) return;
+    $('#cats').replaceChildren();
+    $('#main').replaceChildren(h('div', { class: 'empty' }, h('p', {}, friendly(e)), h('button', { class: 'btn', onclick: () => loadAll() }, 'Try again')));
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && user && !$('#dlg').open) loadAll(true); });
+
+/* ---------- dialogs ---------- */
+function dialog(build) {
+  return new Promise(res => {
+    const d = $('#dlg'); d.replaceChildren(); let done = false;
+    const close = v => { if (!done) { done = true; if (d.open) d.close(); res(v); } };
+    d.onclose = () => close(undefined);
+    d.onclick = e => { if (e.target === d) d.close(); };
+    d.append(build(close)); d.showModal();
+  });
+}
+const askText = ({ title, label, value = '', ok }) => dialog(close => {
+  const i = h('input', { class: 'in', maxlength: '60', value }), err = h('p', { class: 'msg', role: 'alert' });
+  setTimeout(() => { i.focus(); i.select(); });
+  return h('form', {
+    class: 'dlg-body', novalidate: true,
+    onsubmit: e => { e.preventDefault(); const v = i.value.trim(); if (!v) { err.textContent = 'Enter a name.'; return; } close(v); }
+  }, h('h2', {}, title), h('label', {}, label, i), err,
+    h('div', { class: 'row' }, h('button', { type: 'button', class: 'btn ghost', onclick: () => close(null) }, 'Cancel'), h('button', { class: 'btn' }, ok)));
+});
+const confirmBox = ({ title, msg, ok }) => dialog(close => h('div', { class: 'dlg-body' },
+  h('h2', {}, title), h('p', {}, msg),
+  h('div', { class: 'row' }, h('button', { class: 'btn ghost', onclick: () => close(false) }, 'Cancel'), h('button', { class: 'btn pink', onclick: () => close(true) }, ok)))).then(v => v === true);
+
+/* ---------- categories ---------- */
+async function addCat() {
+  const name = await askText({ title: 'New category', label: 'Category name', ok: 'Create' }); if (!name) return;
+  const { data, error } = await sb.from('categories').insert({ user_id: user.id, name }).select().single();
+  if (error) return fail(error);
+  cats.push(data); active = data.id; q = ''; $('#q').value = ''; render(); toast('Category created');
+}
+async function renameCat(c) {
+  const name = await askText({ title: 'Rename category', label: 'Category name', value: c.name, ok: 'Save name' }); if (!name || name === c.name) return;
+  const { data, error } = await sb.from('categories').update({ name }).eq('id', c.id).select().single();
+  if (error) return fail(error);
+  Object.assign(c, data); render(); toast('Category renamed');
+}
+async function delCat(c) {
+  const n = notes.filter(x => x.category_id === c.id).length;
+  if (!await confirmBox({ title: 'Delete category?', msg: `“${c.name}” and its ${n} note${n === 1 ? '' : 's'} will be deleted permanently.`, ok: 'Delete category' })) return;
+  const { error } = await sb.from('categories').delete().eq('id', c.id); if (error) return fail(error);
+  cats = cats.filter(x => x.id !== c.id); notes = notes.filter(x => x.category_id !== c.id); active = 'all'; render(); toast('Category deleted');
+}
+
+/* ---------- notes ---------- */
+async function renameNote(n) {
+  const title = await askText({ title: 'Rename note', label: 'Note title', value: n.title, ok: 'Save title' }); if (!title || title === n.title) return;
+  const { data, error } = await sb.from('notes').update({ title }).eq('id', n.id).select().single();
+  if (error) return fail(error);
+  Object.assign(n, data); render(); toast('Note renamed');
+}
+async function delNote(n) {
+  if (!await confirmBox({ title: 'Delete note?', msg: `“${n.title}” will be deleted permanently.`, ok: 'Delete note' })) return;
+  const { error } = await sb.from('notes').delete().eq('id', n.id); if (error) return fail(error);
+  notes = notes.filter(x => x.id !== n.id); open.delete(n.id); render(); toast('Note deleted');
+}
+function editNote(n) {
+  const isNew = !n, cur = n || {}; let dirty = false, timer;
+  const catName = cats.find(c => c.id === active)?.name || '';
+  return dialog(close => {
+    const status = h('span', { class: 'status' }, isNew ? '' : 'Changes save automatically');
+    const ti = h('input', { class: 'in', maxlength: '120', value: cur.title || '', placeholder: 'Note title', 'aria-label': 'Title' });
+    const co = h('textarea', { class: 'in', rows: '12', placeholder: 'Write your note…', 'aria-label': 'Content' }); co.value = cur.content || '';
+    const err = h('p', { class: 'msg', role: 'alert' });
+    const save = async () => {
+      clearTimeout(timer); if (isNew || !dirty) return; dirty = false; status.textContent = 'Saving…';
+      const { data, error } = await sb.from('notes').update({ title: ti.value.trim() || 'Untitled', content: co.value }).eq('id', cur.id).select().single();
+      if (error) { dirty = true; status.textContent = 'Not saved. We’ll retry on your next edit.'; return fail(error); }
+      Object.assign(cur, data); status.textContent = 'Saved'; render();
+    };
+    const touch = () => { if (isNew) return; dirty = true; status.textContent = 'Saving…'; clearTimeout(timer); timer = setTimeout(save, 800); };
+    ti.addEventListener('input', touch); co.addEventListener('input', touch);
+    $('#dlg').addEventListener('close', save, { once: true });
+    const btn = h('button', { class: 'btn', onclick: async () => {
+      if (!isNew) { await save(); return close(true); }
+      const title = ti.value.trim(); if (!title) { err.textContent = 'Add a title.'; ti.focus(); return; }
+      btn.disabled = true;
+      const { data, error } = await sb.from('notes').insert({ user_id: user.id, category_id: active, title, content: co.value }).select().single();
+      btn.disabled = false; if (error) return fail(error);
+      notes.unshift(data); open.add(data.id); render(); toast('Note created'); close(true);
+    } }, isNew ? 'Create note' : 'Done');
+    setTimeout(() => ti.focus());
+    return h('div', { class: 'dlg-body' }, h('h2', {}, isNew ? `New note in ${catName}` : 'Edit note'),
+      h('label', {}, 'Title', ti), h('label', {}, 'Content', co), err,
+      h('div', { class: 'row' }, status, isNew && h('button', { class: 'btn ghost', onclick: () => close(false) }, 'Cancel'), btn));
+  });
+}
+async function copyNote(n) {
+  const txt = n.content || '';
+  try { await navigator.clipboard.writeText(txt); }
+  catch {
+    try {
+      const ta = h('textarea', { style: 'position:fixed;opacity:0' }); ta.value = txt; document.body.append(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); if (!ok) throw 0;
+    } catch { return toast('Couldn’t copy. Select the text and copy it manually.', 'err'); }
+  }
+  toast('Note text copied');
+}
+
+/* ---------- render ---------- */
+function closeMenus() {
+  document.querySelectorAll('.menu').forEach(m => m.hidden = true);
+  document.querySelectorAll('.dots').forEach(b => b.setAttribute('aria-expanded', 'false'));
+}
+document.addEventListener('click', closeMenus);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(); });
+
+function render() { renderCats(); renderMain(); }
+function renderCats() {
+  const mk = (id, name, n) => h('button', { class: 'cat' + (active === id && !q.trim() ? ' on' : ''), 'aria-current': active === id && !q.trim() ? 'true' : false,
+    onclick: () => { active = id; q = ''; $('#q').value = ''; render(); } }, h('span', {}, name), h('span', { class: 'n' }, String(n)));
+  $('#cats').replaceChildren(mk('all', 'All notes', notes.length), ...cats.map(c => mk(c.id, c.name, notes.filter(n => n.category_id === c.id).length)));
+}
+function renderMain() {
+  const m = $('#main'), query = q.trim().toLowerCase(), cat = cats.find(c => c.id === active);
+  let list, title;
+  if (query) { list = notes.filter(n => n.title.toLowerCase().includes(query) || n.content.toLowerCase().includes(query)); title = `Results for “${q.trim()}”`; }
+  else if (cat) { list = notes.filter(n => n.category_id === cat.id); title = cat.name; }
+  else { list = notes; title = 'All notes'; }
+  list = [...list].sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+  const acts = h('div', { class: 'mact' });
+  if (cat && !query) acts.append(h('button', { class: 'btn sm ghost', onclick: () => renameCat(cat) }, 'Rename'),
+    h('button', { class: 'btn sm pink', onclick: () => delCat(cat) }, 'Delete'), h('button', { class: 'btn sm', onclick: () => editNote(null) }, 'New note'));
+  m.replaceChildren(h('div', { class: 'mhead' }, h('h2', {}, title), acts));
+  if (!cats.length && !query) return m.append(h('div', { class: 'empty' }, h('h2', {}, 'No categories yet'),
+    h('p', {}, 'Create a category, like Work or Ideas, then add notes inside it.'), h('button', { class: 'btn', onclick: addCat }, 'Create a category')));
+  if (!list.length) {
+    const box = h('div', { class: 'empty' });
+    if (query) box.append(h('h2', {}, 'No matches'), h('p', {}, 'Try a different word. Search checks titles and content in every category.'));
+    else if (cat) box.append(h('h2', {}, 'Nothing here yet'), h('p', {}, 'Add your first note to this category.'), h('button', { class: 'btn', onclick: () => editNote(null) }, 'New note'));
+    else box.append(h('h2', {}, 'No notes yet'), h('p', {}, 'Open a category to add a note.'));
+    return m.append(box);
+  }
+  m.append(h('div', { class: 'list' }, list.map(n => card(n, !cat || query))));
+}
+function card(n, showCat) {
+  const ci = Math.max(0, cats.findIndex(c => c.id === n.category_id)), color = COLORS[ci % COLORS.length], isOpen = open.has(n.id);
+  const wrap = h('div', { class: 'collapse' + (isOpen ? ' open' : '') }, h('div', { class: 'inner' },
+    h('pre', { class: 'txt' }, n.content || 'This note is empty.'),
+    h('div', { class: 'act' }, h('button', { class: 'btn sm', onclick: () => copyNote(n) }, 'Copy all text'))));
+  const t = h('button', { class: 'ttl', 'aria-expanded': String(isOpen), onclick: () => {
+    const o = wrap.classList.toggle('open'); t.setAttribute('aria-expanded', String(o)); o ? open.add(n.id) : open.delete(n.id);
+  } }, h('span', { class: 'chev', 'aria-hidden': 'true' }, '▶'), h('span', { class: 't' }, n.title),
+    showCat && h('span', { class: 'tag' }, cats.find(c => c.id === n.category_id)?.name || ''));
+  const item = (label, fn) => h('button', { role: 'menuitem', onclick: () => { closeMenus(); fn(); } }, label);
+  const menu = h('div', { class: 'menu', role: 'menu', hidden: true }, item('Edit note', () => editNote(n)), item('Rename', () => renameNote(n)), item('Delete', () => delNote(n)));
+  const mb = h('button', { class: 'dots', 'aria-label': 'Note options', 'aria-haspopup': 'menu', 'aria-expanded': 'false', onclick: e => {
+    e.stopPropagation(); const was = !menu.hidden; closeMenus(); if (!was) { menu.hidden = false; mb.setAttribute('aria-expanded', 'true'); menu.querySelector('button').focus(); }
+  } }, '⋮');
+  return h('article', { class: 'card', style: `--c:${color}` }, h('div', { class: 'top' }, t, mb), menu, wrap);
+}
+
+$('#add-cat').onclick = addCat;
+$('#q').addEventListener('input', e => { q = e.target.value; render(); });
+</script>
+</body>
+</html>
